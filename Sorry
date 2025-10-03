@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sorry — Love you Kashu</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg1: #0f172a;
+      --bg2: #1f2937;
+      --accent: #ff6b81;
+      --accent-2: #ffd166;
+    }
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      background: linear-gradient(160deg,var(--bg1),var(--bg2));
+      color: #fff;
+      overflow:hidden; /* keep the modal focused on load for mobile */
+    }
+
+    /* Center stage */
+    .stage{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+      box-sizing:border-box;
+      position:relative;
+    }
+
+    /* Fancy card behind animated text */
+    .card{
+      text-align:center;
+      padding:28px 18px;
+      border-radius:20px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 10px 30px rgba(2,6,23,0.6);
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      max-width:720px;
+      width:100%;
+    }
+
+    /* Apology modal full-screen */
+    .modal{
+      position:fixed;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background: linear-gradient(180deg, rgba(3,7,18,0.9), rgba(3,7,18,0.85));
+      z-index:2000;
+      padding:24px;
+      box-sizing:border-box;
+      transition:opacity .45s ease, transform .45s ease;
+    }
+    .modal.hidden{
+      opacity:0;
+      pointer-events:none;
+      transform:scale(.98);
+    }
+
+    .modal-content{
+      background: linear-gradient(135deg,#111827 0%, #0b1220 100%);
+      border-radius:16px;
+      padding:22px;
+      width:100%;
+      max-width:460px;
+      text-align:center;
+      box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+      color:#fff;
+    }
+    .apology-title{
+      font-size:20px;
+      font-weight:700;
+      margin:0 0 12px 0;
+      letter-spacing:0.2px;
+    }
+    .apology-text{
+      font-size:16px;
+      line-height:1.4;
+      margin-bottom:18px;
+      opacity:0.95;
+    }
+
+    .btn-row{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+    .btn{
+      border:0;
+      padding:10px 16px;
+      border-radius:10px;
+      font-weight:600;
+      font-size:15px;
+      cursor:pointer;
+    }
+    .btn-primary{
+      background: linear-gradient(90deg, var(--accent), #ff8fa3);
+      color:white;
+      box-shadow: 0 6px 18px rgba(255,107,129,0.18);
+    }
+    .btn-ghost{
+      background:transparent;
+      color:#cbd5e1;
+      border:1px solid rgba(255,255,255,0.06);
+    }
+
+    /* animated love text */
+    .love-wrap{
+      padding: 36px 10px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:18px;
+    }
+    .love{
+      font-family: "Great Vibes", cursive;
+      font-size: clamp(36px, 12vw, 88px);
+      line-height:1;
+      letter-spacing:1px;
+      text-transform:none;
+      margin:0;
+      background: linear-gradient(90deg, #ffd166 0%, #ff6b81 40%, #ef476f 80%);
+      -webkit-background-clip:text;
+      background-clip:text;
+      color: transparent;
+      filter: drop-shadow(0 6px 20px rgba(239,71,111,0.25));
+      transform-origin:center;
+      animation: float 4s ease-in-out infinite, bounce 1.2s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0) rotate(0.01deg); }
+      50% { transform: translateY(-10px) rotate(-0.2deg); }
+      100% { transform: translateY(0) rotate(0.01deg); }
+    }
+    @keyframes bounce {
+      0%,100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-6px) scale(1.02); }
+    }
+
+    /* little heart */
+    .heart{
+      width:60px; height:60px;
+      display:inline-block;
+      transform-origin:center;
+      animation: heartBeat 1s infinite ease-in-out;
+    }
+    @keyframes heartBeat {
+      0%{ transform: scale(.96); }
+      25%{ transform: scale(1.08); }
+      40%{ transform: scale(.98); }
+      60%{ transform: scale(1.06); }
+      100%{ transform: scale(.96); }
+    }
+
+    /* subline */
+    .sub{
+      font-size:14px;
+      opacity:0.9;
+      margin-top:6px;
+    }
+
+    /* small responsive tweaks */
+    @media (max-width:420px){
+      .modal-content{ padding:18px; }
+      .apology-title{ font-size:18px; }
+      .apology-text{ font-size:15px; }
+    }
+
+    /* confetti-ish circles (simple, lightweight) */
+    .confetti{
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      z-index:100;
+    }
+    .dot{
+      position:absolute;
+      width:10px; height:10px; border-radius:50%;
+      opacity:0.9;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      0%{ transform: translateY(-10vh) rotate(0deg); opacity:1; }
+      100%{ transform: translateY(120vh) rotate(720deg); opacity:0.02; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="card" role="main" aria-live="polite">
+      <div class="love-wrap" id="mainContent" style="opacity:0; transform:translateY(8px); transition:opacity .6s ease, transform .6s ease;">
+        <svg class="heart" viewBox="0 0 32 29" aria-hidden="true">
+          <path fill="url(#g1)" d="M23.6 0c-2.8 0-4.6 1.9-5.6 3.2C16 1.9 14.2 0 11.4 0 6.8 0 3 3.7 3 8.3c0 4.8 2.7 7.8 8.6 12.1l1.4 1.1c.9.7 2.4.7 3.3 0l1.4-1.1C26.3 16.1 29 13.1 29 8.3 29 3.7 25.2 0 20.6 0z"/>
+          <defs>
+            <linearGradient id="g1" x1="0" x2="1">
+              <stop offset="0" stop-color="#ff8fa3"/>
+              <stop offset="1" stop-color="#ffd166"/>
+            </linearGradient>
+          </defs>
+        </svg>
+
+        <h1 class="love" id="loveText">Love you Kashu</h1>
+        <div class="sub">You're my world — mujhe maaf kar do 🤍</div>
+      </div>
+    </div>
+    <!-- confetti dots (generated by JS) -->
+    <div class="confetti" id="confetti"></div>
+  </div>
+
+  <!-- Apology modal shown on load -->
+  <div class="modal" id="apologyModal" role="dialog" aria-modal="true" aria-label="Apology message">
+    <div class="modal-content">
+      <h2 class="apology-title">Sorry — jaan, maaf krdo</h2>
+      <p class="apology-text">Main ne galti ki — next time se nahi hoga. Please maaf kar do. 💔</p>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="forgiveBtn">Forgive</button>
+        <button class="btn btn-ghost" id="closeBtn">I'll be careful</button>
+      </div>
+      <p style="font-size:12px;margin-top:12px;color:#94a3b8">Tap forgive to see a surprise.</p>
+    </div>
+  </div>
+
+  <script>
+    // Show modal on load (it already is visible). Hook buttons:
+    const modal = document.getElementById('apologyModal');
+    const forgiveBtn = document.getElementById('forgiveBtn');
+    const closeBtn = document.getElementById('closeBtn');
+    const mainContent = document.getElementById('mainContent');
+    const confetti = document.getElementById('confetti');
+
+    function revealMain(){
+      // hide modal
+      modal.classList.add('hidden');
+      // allow page scroll if you'd like:
+      document.body.style.overflow = 'auto';
+      // reveal animated content
+      requestAnimationFrame(()=> {
+        mainContent.style.opacity = 1;
+        mainContent.style.transform = 'translateY(0)';
+      });
+      spawnConfetti();
+    }
+
+    forgiveBtn.addEventListener('click', revealMain);
+    closeBtn.addEventListener('click', revealMain);
+
+    // auto-reveal after 6 seconds if user doesn't tap (optional)
+    setTimeout(() => {
+      if (!modal.classList.contains('hidden')) revealMain();
+    }, 6000);
+
+    // light confetti generator (simple, few elements for mobile perf)
+    function spawnConfetti(){
+      const colors = ['#ff6b81','#ffd166','#ff8fa3','#f76c6c','#f9c74f'];
+      const count = 14;
+      for(let i=0;i<count;i++){
+        const d = document.createElement('div');
+        d.className='dot';
+        const size = 6 + Math.random()*12;
+        d.style.width = d.style.height = size + 'px';
+        d.style.left = (5 + Math.random()*90) + '%';
+        d.style.top = (-10 - Math.random()*20) + 'vh';
+        d.style.background = colors[Math.floor(Math.random()*colors.length)];
+        d.style.opacity = 0.9;
+        d.style.animationDuration = (3 + Math.random()*4) + 's';
+        d.style.animationDelay = (Math.random()*0.6) + 's';
+        confetti.appendChild(d);
+        // remove after animation for memory
+        setTimeout(()=> d.remove(), 8000);
+      }
+    }
+
+    // Accessibility: allow closing modal with Escape key
+    window.addEventListener('keydown', (e)=>{
+      if(e.key === 'Escape' && !modal.classList.contains('hidden')){
+        revealMain();
+      }
+    });
+
+    // On very small screens, scale down font a bit for perfect fit
+    (function adjustForSmall(){
+      if(window.innerWidth <= 320){
+        document.querySelector('.love').style.fontSize = '48px';
+      }
+    })();
+  </script>
+</body>
+</html>
